@@ -1,0 +1,18 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- /home/danillkerr/RGR/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/danillkerr/RGR
+plugins: platformdirs-4.15.1, anyio-4.16.0
+collecting ... collected 9 items
+
+tests/test_regression.py::test_v1_sqli_user_blocked PASSED               [ 11%]
+tests/test_regression.py::test_v2_reflected_xss_welcome2_escaped PASSED  [ 22%]
+tests/test_regression.py::test_v3_ssti_and_xss_hello_blocked PASSED      [ 33%]
+tests/test_regression.py::test_v4_os_command_injection_get_users_blocked PASSED [ 44%]
+tests/test_regression.py::test_v5_os_command_injection_run_file_blocked PASSED [ 55%]
+tests/test_regression.py::test_v6_log_injection_sanitized PASSED         [ 66%]
+tests/test_regression.py::test_functional_main_page PASSED               [ 77%]
+tests/test_regression.py::test_functional_user_normal PASSED             [ 88%]
+tests/test_regression.py::test_functional_hello_normal PASSED            [100%]
+
+============================== 9 passed in 0.15s ===============================

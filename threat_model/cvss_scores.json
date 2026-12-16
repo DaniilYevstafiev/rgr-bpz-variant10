@@ -1,0 +1,122 @@
+[
+  {
+    "id": "T-01",
+    "elem": "P2 (/user/<name>)",
+    "cat": "T/I",
+    "title": "SQL-ін'єкція в пошуку користувача (CWE-89)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "score": 7.5
+  },
+  {
+    "id": "T-02",
+    "elem": "P2 (/welcome2/<name>)",
+    "cat": "T",
+    "title": "Відображений XSS / HTML-ін'єкція (CWE-79)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:C/C:L/I:L/A:N",
+    "score": 6.1
+  },
+  {
+    "id": "T-03",
+    "elem": "P2 (/hello)",
+    "cat": "T/E",
+    "title": "SSTI та XSS через render_template_string (CWE-1336 / CWE-79)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+    "score": 10.0
+  },
+  {
+    "id": "T-04",
+    "elem": "P3 (/get_users)",
+    "cat": "T/E",
+    "title": "Ін'єкція команд ОС через dig з shell=True (CWE-78)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+    "score": 10.0
+  },
+  {
+    "id": "T-05",
+    "elem": "P3 (/run_file)",
+    "cat": "T/E",
+    "title": "Ін'єкція команд ОС через /bin/bash з shell=True (CWE-78)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+    "score": 10.0
+  },
+  {
+    "id": "T-06",
+    "elem": "P4 (/logs)",
+    "cat": "T/R",
+    "title": "Ін'єкція у журнал подій restapi.log (CWE-117)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:L/A:N",
+    "score": 5.3
+  },
+  {
+    "id": "T-07",
+    "elem": "P4 (/read_file)",
+    "cat": "I",
+    "title": "Довільне читання файлів / обхід каталогів (CWE-22)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:N/A:N",
+    "score": 7.5
+  },
+  {
+    "id": "T-08",
+    "elem": "P4 (/create_file)",
+    "cat": "T",
+    "title": "Довільний запис файлів на сервері (CWE-22 / CWE-73)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:L",
+    "score": 8.2
+  },
+  {
+    "id": "T-09",
+    "elem": "P5 (/deserialization/)",
+    "cat": "T/E",
+    "title": "Небезпечна десеріалізація pickle через сокет 8001 (CWE-502)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:C/C:H/I:H/A:H",
+    "score": 10.0
+  },
+  {
+    "id": "T-10",
+    "elem": "P1 (/login)",
+    "cat": "S/E",
+    "title": "Слабка автентифікація з підрядком 'test' (CWE-287)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:H/I:H/A:N",
+    "score": 9.1
+  },
+  {
+    "id": "T-11",
+    "elem": "P4 (/get_log/, /get_admin_mail/)",
+    "cat": "I",
+    "title": "Розкриття службових журналів та пошти (CWE-200)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:L/I:N/A:N",
+    "score": 5.3
+  },
+  {
+    "id": "T-12",
+    "elem": "P4 (/upload)",
+    "cat": "T",
+    "title": "Необмежене завантаження файлів без перевірки типу (CWE-434)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:H/A:L",
+    "score": 8.2
+  },
+  {
+    "id": "T-13",
+    "elem": "Потік P1->E1 (/route)",
+    "cat": "T",
+    "title": "Ін'єкція HTTP-заголовка Content-Type (CWE-113)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:R/S:U/C:N/I:L/A:N",
+    "score": 4.3
+  },
+  {
+    "id": "T-14",
+    "elem": "P2 (/user_pass_control)",
+    "cat": "D",
+    "title": "ReDoS через неекранований regex re.search (CWE-1333)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "score": 7.5
+  },
+  {
+    "id": "T-15",
+    "elem": "P2 (/factorial/<n>)",
+    "cat": "D",
+    "title": "Вичерпання ресурсів / переповнення стека (CWE-400)",
+    "vector": "CVSS:3.1/AV:N/AC:L/PR:N/UI:N/S:U/C:N/I:N/A:H",
+    "score": 7.5
+  }
+]

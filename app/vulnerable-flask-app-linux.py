@@ -1,4 +1,7 @@
 from flask import Flask,jsonify,render_template_string,request,Response,render_template
+from markupsafe import escape
+import os
+import re
 import subprocess
 from werkzeug.datastructures import Headers
 from werkzeug.utils import secure_filename
@@ -17,7 +20,7 @@ def main_page():
 def search_user(name):
     con = sqlite3.connect("test.db")
     cur = con.cursor()
-    cur.execute("select * from test where username = '%s'" % name)
+    cur.execute("select * from test where username = ?", (name,))
     data = str(cur.fetchall())
     con.close()
     import logging
@@ -33,41 +36,36 @@ def welcome(name):
 
 @app.route("/welcome2/<string:name>")
 def welcome2(name):
-    data="Welcome "+name
-    return data
+    return f"Welcome {escape(name)}"
 
 @app.route("/hello")
 def hello_ssti():
     if request.args.get('name'):
         name = request.args.get('name')
-        template = f'''<div>
-        <h1>Hello</h1>
-        {name}
-</div>
-'''
         import logging
         logging.basicConfig(filename="restapi.log", filemode='w', level=logging.DEBUG)
-        logging.debug(str(template))
-        return render_template_string(template)
+        logging.debug(str(name))
+        return render_template_string("<div><h1>Hello</h1>{{ name }}</div>", name=name)
 
 @app.route("/get_users")
 def get_users():
+    hostname = request.args.get('hostname', '')
+    if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9.-]{0,252}", hostname):
+        return jsonify(data="Invalid hostname"), 400
     try:
-        hostname = request.args.get('hostname')
-        command = "dig " + hostname
-        data = subprocess.check_output(command, shell=True)
+        data = subprocess.check_output(["dig", hostname], shell=False)
         return data
-    except:
-        data = str(hostname) + " username didn't found"
-        return data
+    except FileNotFoundError:
+        return jsonify(data=f"dig unavailable (validated host: {escape(hostname)})"), 200
+    except Exception:
+        return f"{escape(hostname)} username didn't found"
 
 @app.route("/get_log/")
 def get_log():
     try:
-        command="cat restapi.log"
-        data=subprocess.check_output(command,shell=True)
-        return data
-    except:
+        with open("restapi.log", "r", encoding="utf-8") as f:
+            return f.read()
+    except Exception:
         return jsonify(data="Command didn't run"), 200
 
 
@@ -113,12 +111,16 @@ def get_admin_mail(control):
 
 @app.route("/run_file")
 def run_file():
+    filename = request.args.get("filename", "")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", filename):
+        return jsonify(data="Invalid filename"), 400
+    safe_path = os.path.join(app.config["UPLOAD_FOLDER"], filename)
+    if not os.path.isfile(safe_path):
+        return jsonify(data="File not found"), 404
     try:
-        filename=request.args.get("filename")
-        command="/bin/bash "+filename
-        data=subprocess.check_output(command,shell=True)
+        data = subprocess.check_output(["/bin/bash", safe_path], shell=False)
         return data
-    except:
+    except Exception:
         return jsonify(data="File failed to run"), 200
 
 @app.route("/create_file")
@@ -180,7 +182,7 @@ def route():
 
 @app.route('/logs')
 def ImproperOutputNeutralizationforLogs():
-    data = request.args.get('data')
+    data = (request.args.get('data') or '').replace('\r', '').replace('\n', ' ')
     import logging
     logging.basicConfig(filename="restapi.log", filemode='w', level=logging.DEBUG)
     logging.debug(data)
@@ -222,6 +224,14 @@ def uploadfile():
 
       '''
 
+
+
+@app.after_request
+def add_security_headers(response):
+    response.headers["Content-Security-Policy"] = "default-src 'self'"
+    response.headers["X-Content-Type-Options"] = "nosniff"
+    response.headers["X-Frame-Options"] = "DENY"
+    return response
 
 
 if __name__ == '__main__':

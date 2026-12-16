@@ -1,0 +1,26 @@
+rules:
+  - id: rgr-python-sqlite-format-sqli
+    patterns:
+      - pattern-either:
+          - pattern: $CUR.execute($Q % ...)
+          - pattern: $CUR.execute($Q + ...)
+    message: "SQL injection risk: string formatting or concatenation inside SQLite execute()."
+    languages: [python]
+    severity: ERROR
+
+  - id: rgr-flask-ssti-render-template-string
+    patterns:
+      - pattern: render_template_string($TPL)
+      - pattern-not: render_template_string("...")
+    message: "SSTI / XSS risk: non-literal template passed to render_template_string()."
+    languages: [python]
+    severity: ERROR
+
+  - id: rgr-python-subprocess-shell-true
+    patterns:
+      - pattern-either:
+          - pattern: subprocess.check_output(..., shell=True, ...)
+          - pattern: subprocess.run(..., shell=True, ...)
+    message: "OS Command Injection risk: subprocess called with shell=True."
+    languages: [python]
+    severity: ERROR

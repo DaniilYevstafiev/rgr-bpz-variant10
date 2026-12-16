@@ -1,0 +1,32 @@
+id,tool,rule_id,file,line,cwe_cve,verdict,rationale
+B01,Bandit,B404,app/vulnerable-flask-app-linux.py,2,CWE-78,TP,Імпорт модуля subprocess для викликів із shell=True.
+B02,Bandit,B608,app/vulnerable-flask-app-linux.py,20,CWE-89,TP,Форматування рядка %s у SQL-запиті cur.execute() на /user/<name>.
+B03,Bandit,B602,app/vulnerable-flask-app-linux.py,58,CWE-78,TP,Виклик subprocess.check_output(..., shell=True) з параметром hostname.
+B04,Bandit,B602,app/vulnerable-flask-app-linux.py,68,CWE-78,TP,Виклик subprocess.check_output("cat restapi.log", shell=True) на /get_log/.
+B05,Bandit,B403,app/vulnerable-flask-app-linux.py,88,CWE-502,TP,Імпорт модуля pickle для небезпечної десеріалізації (поза профілем).
+B06,Bandit,B104,app/vulnerable-flask-app-linux.py,89,CWE-605,FP,Сокет 8001 не публікується на хост у docker-compose.yml (ізольована мережа).
+B07,Bandit,B301,app/vulnerable-flask-app-linux.py,97,CWE-502,TP,Виклик pickle.loads() на даних із сокета 8001 (поза профілем).
+B08,Bandit,B602,app/vulnerable-flask-app-linux.py,119,CWE-78,TP,Виклик subprocess.check_output("/bin/bash " + filename, shell=True).
+B09,Bandit,B104,app/vulnerable-flask-app-linux.py,228,CWE-605,FP,Прив'язка 0.0.0.0 усередині контейнера обмежена 127.0.0.1:18080 на хості.
+S01,Semgrep (власне),rgr-python-sqlite-format-sqli,app/vulnerable-flask-app-linux.py,20,CWE-89,TP,Власне правило: форматування % у cur.execute().
+S02,Semgrep (p/python),tainted-sql-string,app/vulnerable-flask-app-linux.py,20,CWE-89,TP,Недовірений параметр name потрапляє у SQL-запит.
+S03,Semgrep (p/python),directly-returned-format-string,app/vulnerable-flask-app-linux.py,37,CWE-79,TP,Повернення неекранованого рядка "Welcome " + name (/welcome2).
+S04,Semgrep (p/python),raw-html-format,app/vulnerable-flask-app-linux.py,43,CWE-1336,TP,Формування HTML через f-рядок у /hello.
+S05,Semgrep (p/python),raw-html-concat,app/vulnerable-flask-app-linux.py,43,CWE-79,TP,Конкатенація недовіреного name у HTML-шаблон /hello.
+S06,Semgrep (власне),rgr-flask-ssti-render-template-string,app/vulnerable-flask-app-linux.py,51,CWE-1336,TP,Власне правило: динамічний шаблон у render_template_string().
+S07,Semgrep (p/python),subprocess-injection,app/vulnerable-flask-app-linux.py,58,CWE-78,TP,Ін'єкція команд ОС через hostname у /get_users.
+S08,Semgrep (власне),rgr-python-subprocess-shell-true,app/vulnerable-flask-app-linux.py,58,CWE-78,TP,Власне правило: subprocess.check_output(..., shell=True).
+S09,Semgrep (p/python),dangerous-subprocess-use,app/vulnerable-flask-app-linux.py,58,CWE-78,TP,Небезпечне використання subprocess із рядковою командою.
+S10,Semgrep (p/python),subprocess-shell-true,app/vulnerable-flask-app-linux.py,58,CWE-78,TP,Передача shell=True у subprocess.check_output.
+S11,Semgrep (p/python),directly-returned-format-string,app/vulnerable-flask-app-linux.py,62,CWE-79,TP,Неекрановане повернення hostname у гілці except на /get_users.
+S12,Semgrep (власне),rgr-python-subprocess-shell-true,app/vulnerable-flask-app-linux.py,68,CWE-78,TP,Власне правило: shell=True на /get_log/.
+S13,Semgrep (p/python),path-traversal-open,app/vulnerable-flask-app-linux.py,76,CWE-22,TP,Читання параметра filename без валідації (/read_file, поза профілем).
+S14,Semgrep (p/python),path-traversal-open,app/vulnerable-flask-app-linux.py,77,CWE-22,TP,Виклик open(filename) на недовіреному шляху (/read_file, поза профілем).
+S15,Semgrep (p/python),subprocess-injection,app/vulnerable-flask-app-linux.py,119,CWE-78,TP,Ін'єкція команд ОС через filename у /run_file.
+S16,Semgrep (власне),rgr-python-subprocess-shell-true,app/vulnerable-flask-app-linux.py,119,CWE-78,TP,Власне правило: shell=True на /run_file.
+S17,Semgrep (p/python),dangerous-subprocess-use,app/vulnerable-flask-app-linux.py,119,CWE-78,TP,Небезпечний виклик subprocess на /run_file.
+S18,Semgrep (p/python),subprocess-shell-true,app/vulnerable-flask-app-linux.py,119,CWE-78,TP,Передача shell=True у /run_file.
+S19,Semgrep (p/python),path-traversal-open,app/vulnerable-flask-app-linux.py,127,CWE-22,TP,Читання параметра filename у /create_file (поза профілем).
+S20,Semgrep (p/python),request-data-write,app/vulnerable-flask-app-linux.py,128,CWE-73,TP,Запис недовіреного тексту у файл (/create_file, поза профілем).
+S21,Semgrep (p/python),path-traversal-open,app/vulnerable-flask-app-linux.py,129,CWE-22,TP,Виклик open(filename, "w") без перевірки шляху (поза профілем).
+S22,Semgrep (p/python),avoid_app_run_with_bad_host,app/vulnerable-flask-app-linux.py,228,CWE-605,FP,Ізольовано проксі-портом 127.0.0.1:18080 у docker-compose.yml.

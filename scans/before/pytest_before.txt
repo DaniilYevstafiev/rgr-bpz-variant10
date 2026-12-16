@@ -1,0 +1,110 @@
+============================= test session starts ==============================
+platform linux -- Python 3.14.10, pytest-9.2.0, pluggy-1.7.0 -- /home/danillkerr/RGR/.venv/bin/python3
+cachedir: .pytest_cache
+rootdir: /home/danillkerr/RGR
+plugins: platformdirs-4.15.1, anyio-4.16.0
+collecting ... collected 9 items
+
+tests/test_regression.py::test_v1_sqli_user_blocked FAILED               [ 11%]
+tests/test_regression.py::test_v2_reflected_xss_welcome2_escaped FAILED  [ 22%]
+tests/test_regression.py::test_v3_ssti_and_xss_hello_blocked FAILED      [ 33%]
+tests/test_regression.py::test_v4_os_command_injection_get_users_blocked FAILED [ 44%]
+tests/test_regression.py::test_v5_os_command_injection_run_file_blocked FAILED [ 55%]
+tests/test_regression.py::test_v6_log_injection_sanitized FAILED         [ 66%]
+tests/test_regression.py::test_functional_main_page PASSED               [ 77%]
+tests/test_regression.py::test_functional_user_normal PASSED             [ 88%]
+tests/test_regression.py::test_functional_hello_normal PASSED            [100%]
+
+=================================== FAILURES ===================================
+__________________________ test_v1_sqli_user_blocked ___________________________
+
+    def test_v1_sqli_user_blocked():
+        resp = requests.get(f"{BASE}/user/' OR '1'='1", timeout=5)
+        assert resp.status_code == 200
+>       assert "erlik" not in resp.text
+E       assert 'erlik' not in '{"data":"[(...c6A!\')]"}\n'
+E         
+E         'erlik' is contained here:
+E           {"data":"[('test', 'test'), ('erlik', '$x&3de)GwWEIjyhpsA'), ('erlik', '12345'), ('erlik', 'f2Vbhj38qrS4018JDSKa'), ('test', '12345'), ('test', '$x&3de)GwWEIjyhpsA'), ('erlik', '66f2816ac6A!')]"}
+E         ?                               +++++
+
+tests/test_regression.py:11: AssertionError
+____________________ test_v2_reflected_xss_welcome2_escaped ____________________
+
+    def test_v2_reflected_xss_welcome2_escaped():
+        payload = "<img src=x onerror=alert(1)>"
+        resp = requests.get(f"{BASE}/welcome2/{payload}", timeout=5)
+        assert resp.status_code == 200
+>       assert payload not in resp.text
+E       AssertionError: assert '<img src=x ...or=alert(1)>' not in 'Welcome <im...or=alert(1)>'
+E         
+E         '<img src=x onerror=alert(1)>' is contained here:
+E           Welcome <img src=x onerror=alert(1)>
+
+tests/test_regression.py:18: AssertionError
+______________________ test_v3_ssti_and_xss_hello_blocked ______________________
+
+    def test_v3_ssti_and_xss_hello_blocked():
+        resp = requests.get(f"{BASE}/hello", params={"name": "{{7*7}}<script>alert(1)</script>"}, timeout=5)
+        assert resp.status_code == 200
+>       assert "49" not in resp.text
+E       AssertionError: assert '49' not in '<div>\n    ...ipt>\n</div>'
+E         
+E         '49' is contained here:
+E           <div>
+E                   <h1>Hello</h1>
+E                   49<script>alert(1)</script>
+E         ?         ++
+E           </div>
+
+tests/test_regression.py:25: AssertionError
+________________ test_v4_os_command_injection_get_users_blocked ________________
+
+    def test_v4_os_command_injection_get_users_blocked():
+        resp = requests.get(f"{BASE}/get_users", params={"hostname": "127.0.0.1;id"}, timeout=5)
+>       assert "uid=" not in resp.text
+E       AssertionError: assert 'uid=' not in 'uid=0(root)...ps=0(root)\n'
+E         
+E         'uid=' is contained here:
+E           uid=0(root) gid=0(root) groups=0(root)
+E         ? ++++
+
+tests/test_regression.py:31: AssertionError
+________________ test_v5_os_command_injection_run_file_blocked _________________
+
+    def test_v5_os_command_injection_run_file_blocked():
+        resp = requests.get(f"{BASE}/run_file", params={"filename": ";id"}, timeout=5)
+>       assert "uid=" not in resp.text
+E       AssertionError: assert 'uid=' not in 'uid=0(root)...ps=0(root)\n'
+E         
+E         'uid=' is contained here:
+E           uid=0(root) gid=0(root) groups=0(root)
+E         ? ++++
+
+tests/test_regression.py:37: AssertionError
+_______________________ test_v6_log_injection_sanitized ________________________
+
+    def test_v6_log_injection_sanitized():
+        requests.get(f"{BASE}/logs", params={"data": "probe\nINFO:root:FAKE_ADMIN_LOGIN"}, timeout=5)
+        log_resp = requests.get(f"{BASE}/get_log/", timeout=5)
+>       assert "\nINFO:root:FAKE_ADMIN_LOGIN" not in log_resp.text
+E       assert '\nINFO:root..._ADMIN_LOGIN' not in 'DEBUG:root:...1.1" 200 -\n'
+E         
+E         '\nINFO:root:FAKE_ADMIN_LOGIN' is contained here:
+E           DEBUG:root:[('test', 'test'), ('erlik', '$x&3de)GwWEIjyhpsA'), ('erlik', '12345'), ('erlik', 'f2Vbhj38qrS4018JDSKa'), ('test', '12345'), ('test', '$x&3de)GwWEIjyhpsA'), ('erlik', '66f2816ac6A!')]
+E           INFO:werkzeug:172.21.0.1 - - [16/Dec/2026 20:55:48] "GET /user/'%20OR%20'1'='1 HTTP/1.1" 200 -
+E           INFO:werkzeug:172.21.0.1 - - [16/Dec/2026 20:55:48] "GET /welcome2/<img%20src=x%20onerror=alert(1)> HTTP/1.1" 200 -
+E           DEBUG:root:<div>
+E                   <h1>Hello</h1>...
+E         
+E         ...Full output truncated, use '-vv' to show
+
+tests/test_regression.py:44: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_regression.py::test_v1_sqli_user_blocked - assert 'erlik' n...
+FAILED tests/test_regression.py::test_v2_reflected_xss_welcome2_escaped - Ass...
+FAILED tests/test_regression.py::test_v3_ssti_and_xss_hello_blocked - Asserti...
+FAILED tests/test_regression.py::test_v4_os_command_injection_get_users_blocked
+FAILED tests/test_regression.py::test_v5_os_command_injection_run_file_blocked
+FAILED tests/test_regression.py::test_v6_log_injection_sanitized - assert '\n...
+========================= 6 failed, 3 passed in 0.18s ==========================
